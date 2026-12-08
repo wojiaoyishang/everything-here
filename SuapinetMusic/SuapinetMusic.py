@@ -1,21 +1,18 @@
 __author__ = "Yishang"
 __version__ = "1.0"
 
-import js2py
+from pathlib import Path
+from py_mini_racer import MiniRacer
 import requests
 from bs4 import BeautifulSoup
 
 
-def import_js(filename):
-    """导入 js 文件到 Python 模块"""
-    js = []
-    with open(filename, "r", encoding="utf-8") as f:
-        exec(js2py.translate_js(f.read()) + "\njs.append(var.to_python())", {'js': js})
-    return js[0]
-
 
 class SupinetMusic:
-    suapinet_verify = import_js("suapinet_verify.js")  # 导入验证模块
+    ctx = MiniRacer()
+
+    js_path = Path(__file__).resolve().parent / "suapinet_verify.js"
+    ctx.eval(js_path.read_text(encoding="utf-8"))
 
     def __init__(self, token=None, auto_flush=True, session=requests.Session()):
         """
@@ -46,7 +43,7 @@ class SupinetMusic:
         API 开发平台自制的一种算法。
         :return:
         """
-        return self.suapinet_verify.sign_sha1(text)
+        return self.eval("sign_sha1")(text)
 
     def sign_url(self, url):
         """
@@ -55,7 +52,7 @@ class SupinetMusic:
         :param url: URL
         :return:
         """
-        return self.suapinet_verify.sign_url(url)
+        return self.ctx.eval("sign_url")(url)
 
     def get_token(self, token=None, auto_flush=True):
         """

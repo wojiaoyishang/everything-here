@@ -5,7 +5,7 @@
 # 依赖
 
 + requests
-+ js2py
++ mini-racer
 + bs4
 + lxml
 
